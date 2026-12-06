@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비즈이음 — AI 기업민원 통합 처리 서비스 프로토타입</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap">
+<style>
+:root{--blue:#1A5CFF;--blued:#0F45D6;--blues:#EAF0FF;--bg:#FFFFFF;--s1:#F6F6F7;--s2:#EEEFF1;--line:#E6E7EA;--line2:#D3D5DA;--text:#121212;--sub:#5E6370;--sub2:#3A3D45;--green:#11774A;--greens:#E6F6EE;--orange:#A85400;--oranges:#FFF2E0;--red:#C8102E;--reds:#FDECEE}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--text);background:var(--bg)}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit}
+.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+.top-in{max-width:1360px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:-.02em}
+.brand .lg{width:34px;height:34px;border-radius:17px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{height:40px;padding:0 18px;border-radius:20px;border:none;background:var(--s1);font-size:15px;font-weight:700;color:var(--sub2)}
+.tab:hover{background:var(--s2)}
+.tab[aria-selected="true"]{background:var(--text);color:#fff}
+.note{margin-left:auto;font-size:13px;color:var(--sub)}
+main{max-width:1360px;margin:0 auto;padding:28px 20px 64px}
+[hidden]{display:none!important}
+h1{font-size:clamp(30px,4vw,48px);font-weight:900;letter-spacing:-.03em;margin:0;line-height:1.15}
+h2{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0}
+.lead{font-size:17px;color:var(--sub2);line-height:1.7;margin:12px 0 0;max-width:860px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;background:var(--blues);color:var(--blue);font-size:13px;font-weight:700}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--s1);border-radius:12px;padding:20px}
+.card h3{margin:10px 0 6px;font-size:17px}
+.card p{margin:0;font-size:14px;line-height:1.65;color:var(--sub2)}
+.muted{color:var(--sub)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:880px}
+.tbl th{text-align:left;font-size:12px;color:var(--sub);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tbl td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.55}
+.tbl tr.r{cursor:pointer}
+.tbl tr.r:hover td{background:var(--s1)}
+.tbl tr.r.open td{background:var(--s1);border-bottom-color:transparent}
+.tbl tr.more td{background:var(--s1);padding:0 12px 18px}
+.more-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.more-in div{background:#fff;border-radius:10px;padding:14px;font-size:14px;line-height:1.65}
+.more-in b{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.t-blue{background:var(--blues);color:var(--blue)}.t-green{background:var(--greens);color:var(--green)}.t-orange{background:var(--oranges);color:var(--orange)}.t-red{background:var(--reds);color:var(--red)}.t-gray{background:var(--s2);color:var(--sub2)}
+.dot{width:10px;height:10px;border-radius:5px;display:inline-block}
+.map{position:relative;height:380px;background:var(--s1);border-radius:12px;overflow:hidden}
+.map .ax{position:absolute;background:var(--line2)}
+.map .lab{position:absolute;font-size:12px;color:var(--sub);font-weight:700}
+.map .p{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:5px 10px}
+.map .p.me{background:var(--blue);color:#fff;border-color:var(--blue);font-size:14px;padding:8px 14px}
+.src{font-size:13px;color:var(--sub);line-height:1.8}
+.src a{color:var(--blue)}
+.acc{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.acc>button{width:100%;display:flex;align-items:center;gap:12px;padding:16px 18px;border:none;background:#fff;text-align:left;font-size:16px;font-weight:800}
+.acc>button:hover{background:var(--s1)}
+.acc>button .i:last-child{margin-left:auto}
+.acc .ac{padding:0 18px 18px;font-size:14px;line-height:1.7;color:var(--sub2)}
+.acc .ac ul{margin:6px 0 0;padding-left:18px}
+/* feasibility */
+.meter{display:flex;gap:4px;margin-top:6px}.meter i{width:22px;height:8px;border-radius:4px;background:var(--s2)}.meter i.on{background:var(--blue)}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.road .card{border-top:4px solid var(--blue)}
+.road ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.75;color:var(--sub2)}
+.verdict{display:flex;gap:18px;align-items:center;background:var(--blue);color:#fff;border-radius:14px;padding:22px 24px;margin-top:22px}
+.verdict b{font-size:22px}
+.verdict p{margin:4px 0 0;font-size:15px;line-height:1.6;opacity:.95}
+/* phone */
+.proto-wrap{display:flex;gap:32px;align-items:flex-start;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.steps{width:260px;display:flex;flex-direction:column;gap:4px}
+.steps .gl{font-size:12px;color:var(--sub);font-weight:700;padding:12px 14px 4px}
+.steps button{display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;border-radius:10px;border:none;background:none;text-align:left;font-size:15px;font-weight:500}
+.steps button b{width:26px;height:26px;border-radius:13px;background:var(--s2);font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.steps button:hover{background:var(--s1)}
+.steps button.on{background:var(--blues);color:var(--blue);font-weight:700}.steps button.on b{background:var(--blue);color:#fff}
+.device{width:410px;border-radius:46px;padding:10px;background:#16171a;box-shadow:0 24px 60px rgba(0,0,0,.18)}
+.phone{width:390px;height:780px;border-radius:36px;overflow:hidden;background:#fff;position:relative;display:flex;flex-direction:column}
+.sb{height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:14px;font-weight:700}
+.scr{flex:1;display:flex;flex-direction:column;min-height:0}
+.hd{height:52px;flex-shrink:0;display:flex;align-items:center;gap:4px;padding:0 10px}
+.hd .t{font-size:17px;font-weight:800;padding-left:4px}
+.ib{width:44px;height:44px;border:none;background:none;border-radius:22px;display:flex;align-items:center;justify-content:center;position:relative}
+.ib:hover{background:var(--s1)}
+.ib .bd{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:4px;background:var(--red)}
+.body{flex:1;overflow-y:auto;padding:4px 20px 20px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.bar{flex-shrink:0;padding:12px 20px 24px;border-top:1px solid var(--line);display:flex;gap:8px;background:#fff}
+.btn{height:54px;border-radius:27px;border:none;background:var(--blue);color:#fff;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.btn:hover{background:var(--blued)}
+.btn.ghost{background:var(--s1);color:var(--text)}
+.btn.ghost:hover{background:var(--s2)}
+.btn.done{background:var(--greens);color:var(--green)}
+.mh{font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1.3;margin:4px 0 0}
+.row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-radius:10px;width:100%;border:none;background:none;text-align:left}
+.row:hover{background:var(--s1)}
+.ic{width:48px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.g{flex:1;min-width:0;display:flex;flex-direction:column}
+.g b{font-size:15px}.g span{font-size:13px;color:var(--sub);margin-top:2px}
+.prog{height:4px;border-radius:2px;background:var(--s2);margin-top:8px}.prog i{display:block;height:4px;border-radius:2px;background:var(--blue)}
+.sec{font-size:18px;font-weight:800;margin:24px 0 8px}
+.mnav{flex-shrink:0;display:flex;justify-content:space-around;border-top:1px solid var(--line);padding:8px 0 22px}
+.mnav button{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--sub);min-width:64px}
+.mnav button.on{color:var(--text);font-weight:800}
+.bubble{max-width:82%;padding:12px 14px;border-radius:18px;font-size:15px;line-height:1.55;margin-top:10px}
+.me{margin-left:auto;background:var(--blue);color:#fff;border-bottom-right-radius:6px}
+.ai{background:var(--s1);border-bottom-left-radius:6px}
+.who{font-size:12px;color:var(--sub);margin-top:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--line2);background:#fff;font-size:13px;font-weight:700}
+.chip.on{background:var(--text);color:#fff;border-color:var(--text)}
+.sum{border:1.5px solid var(--blue);border-radius:14px;padding:14px;margin-top:12px}
+.sum h4{margin:0;font-size:14px;color:var(--blue);display:flex;align-items:center;gap:6px}
+.sub3{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.sub3:first-of-type{border-top:0}
+.tl{position:relative;padding-left:26px}
+.tl .st{position:relative;padding:0 0 20px}
+.tl .st:before{content:"";position:absolute;left:-19px;top:6px;width:12px;height:12px;border-radius:6px;background:var(--line2)}
+.tl .st:after{content:"";position:absolute;left:-14px;top:20px;bottom:0;width:2px;background:var(--line)}
+.tl .st:last-child:after{display:none}
+.tl .st.done:before{background:var(--blue)}
+.tl .st.now:before{background:#fff;border:3px solid var(--blue);width:14px;height:14px;left:-20px;top:5px}
+.tl b{font-size:15px}.tl span{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+.stars{display:flex;gap:6px;margin-top:10px}
+.stars button{border:none;background:none;padding:0;color:var(--line2)}
+.stars button.on{color:#F5B400}
+.input{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line2);border-radius:26px;padding:6px 6px 6px 16px;margin-top:10px}
+.input span{flex:1;font-size:14px;color:var(--sub)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv span{color:var(--sub)}
+.kv b{text-align:right}
+.tg{width:48px;height:28px;border-radius:14px;border:none;background:var(--line2);position:relative;flex-shrink:0}
+.tg:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#fff}
+.tg.on{background:var(--blue)}.tg.on:after{left:23px}
+.file{display:flex;align-items:center;gap:10px;padding:12px;border:1.5px solid var(--line2);border-radius:12px;margin-top:8px;width:100%;background:#fff;text-align:left}
+.file.on{border-color:var(--blue);background:var(--blues)}
+.file .ck{margin-left:auto;width:22px;height:22px;border-radius:11px;border:2px solid var(--line2);display:flex;align-items:center;justify-content:center;color:#fff}
+.file.on .ck{background:var(--blue);border-color:var(--blue)}
+/* desk */
+.desk{display:grid;grid-template-columns:240px minmax(0,1fr);gap:8px;background:var(--s1);border-radius:14px;padding:8px;margin-top:24px;min-height:800px}
+.dside{background:#fff;border-radius:10px;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.dside button{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:8px;border:none;background:none;font-size:15px;font-weight:700;color:var(--sub2);text-align:left}
+.dside button:hover{background:var(--s1)}
+.dside button.on{background:var(--blues);color:var(--blue)}
+.dside .cnt{margin-left:auto;font-size:12px;background:var(--blue);color:#fff;border-radius:10px;padding:1px 8px}
+.dmain{background:#fff;border-radius:10px;padding:22px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.kpi{background:var(--s1);border-radius:10px;padding:14px 16px;border:none;text-align:left}
+button.kpi:hover{background:var(--s2)}
+.kpi span{font-size:13px;color:var(--sub)}.kpi b{display:block;font-size:26px;font-weight:900;margin-top:2px}
+.split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;margin-top:18px}
+.inbox{border:1px solid var(--line);border-radius:10px;overflow:hidden;align-self:start}
+.ibrow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:14px;border-bottom:1px solid var(--line);width:100%;border-left:0;border-right:0;border-top:0;background:#fff;text-align:left}
+.ibrow:last-child{border-bottom:0}
+.ibrow:hover{background:var(--s1)}
+.ibrow.on{background:var(--blues)}
+.ibrow .n{font-size:13px;color:var(--sub);font-weight:700;padding-top:2px}
+.ibrow b{font-size:15px;display:block}
+.ibrow small{display:block;font-size:13px;color:var(--sub);margin-top:3px;line-height:1.5}
+.detail{border:1px solid var(--line);border-radius:10px;padding:18px}
+.detail h3{margin:6px 0 0;font-size:20px;font-weight:800}
+.box{background:var(--s1);border-radius:10px;padding:14px;margin-top:12px;font-size:14px;line-height:1.65}
+.box h4{margin:0 0 6px;font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.conf{height:6px;border-radius:3px;background:var(--s2);width:90px;display:inline-block;vertical-align:middle;margin-left:6px}.conf i{display:block;height:6px;border-radius:3px;background:var(--blue)}
+textarea{width:100%;min-height:130px;border:1.5px solid var(--line2);border-radius:10px;padding:12px;font:inherit;font-size:14px;line-height:1.65;resize:vertical}
+textarea:focus,.search:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.dbtn{height:44px;padding:0 18px;border-radius:22px;border:none;background:var(--blue);color:#fff;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.dbtn:hover{background:var(--blued)}
+.dbtn.ghost{background:var(--s1);color:var(--text)}
+.dbtn.ghost:hover{background:var(--s2)}
+.alert{display:flex;gap:10px;align-items:center;background:var(--oranges);color:var(--orange);border-radius:10px;padding:12px 14px;font-size:14px;font-weight:700;margin-top:14px;flex-wrap:wrap}
+.okmsg{display:flex;gap:10px;align-items:center;background:var(--greens);color:var(--green);border-radius:10px;padding:12px 14px;font-size:14px;font-weight:700;margin-top:12px}
+.opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--line2);border-radius:10px;margin-top:8px;width:100%;background:#fff;text-align:left;font-size:14px}
+.opt.on{border-color:var(--blue);background:var(--blues)}
+.opt .rd{width:18px;height:18px;border-radius:9px;border:2px solid var(--line2);flex-shrink:0}
+.opt.on .rd{border:5px solid var(--blue)}
+.opt .cb{width:18px;height:18px;border-radius:4px;border:2px solid var(--line2);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff}
+.opt.on .cb{background:var(--blue);border-color:var(--blue)}
+.hist{margin-top:12px;font-size:13px;color:var(--sub);line-height:1.8}
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.col{background:var(--s1);border-radius:10px;padding:10px}
+.col h4{margin:4px 4px 10px;font-size:14px;display:flex;justify-content:space-between}
+.kc{background:#fff;border-radius:8px;padding:12px;margin-bottom:8px;border:1px solid var(--line);width:100%;text-align:left}
+.kc:hover{border-color:var(--blue)}
+.kc b{font-size:14px;display:block}
+.kc small{display:block;font-size:12px;color:var(--sub);margin-top:4px}
+.kc .ds{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.bars{margin-top:14px}
+.br{display:grid;grid-template-columns:110px minmax(0,1fr) 48px;gap:10px;align-items:center;padding:7px 0;font-size:14px}
+.br .tr{height:14px;background:var(--s2);border-radius:7px}.br .tr i{display:block;height:14px;border-radius:7px;background:var(--blue)}
+.br b{text-align:right}
+.search{width:100%;height:48px;border:1.5px solid var(--line2);border-radius:24px;padding:0 18px;font-size:15px;margin-top:16px}
+.kb{border:1px solid var(--line);border-radius:10px;margin-top:10px;overflow:hidden}
+.kb>button{width:100%;display:flex;align-items:center;gap:10px;padding:14px;border:none;background:#fff;text-align:left}
+.kb>button:hover{background:var(--s1)}
+.kb .kbc{padding:0 14px 14px 14px;font-size:14px;line-height:1.7;color:var(--sub2)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:#fff;padding:12px 18px;border-radius:24px;font-size:14px;font-weight:700;display:none;z-index:50}
+@media (max-width:1000px){.grid3,.grid4,.kpis,.kanban,.road,.more-in{grid-template-columns:repeat(2,minmax(0,1fr))}.split,.desk,.grid2{grid-template-columns:1fr}.steps{width:100%;flex-direction:row;flex-wrap:wrap}.steps button{flex:1 1 140px}.steps .gl{width:100%}}
+@media (max-width:460px){.device{width:100%;padding:0;border-radius:0;background:none;box-shadow:none}.phone{width:100%;border-radius:0}.grid3,.grid4,.kpis,.kanban,.road,.more-in{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+ <div class="brand"><span class="lg"><i data-i="link" data-s="18"></i></span>비즈이음</div>
+ <nav class="tabs" role="tablist">
+  <button class="tab" role="tab" data-tab="biz" aria-selected="true">기업용 앱</button>
+  <button class="tab" role="tab" data-tab="gov" aria-selected="false">공무원 처리 화면</button>
+  <button class="tab" role="tab" data-tab="feas" aria-selected="false">실현 가능성</button>
+  <button class="tab" role="tab" data-tab="comp" aria-selected="false">경쟁 서비스 분석</button>
+ </nav>
+ <span class="note">2026 국가시범도시 AI 공모전 · 5-1 기업민원 통합 처리 서비스 제안 시안 · 화면 속 기업명·수치는 예시</span>
+</div></header>
+
+<main>
+<!-- ================= COMPETITION ================= -->
+<section data-panel="comp" hidden>
+ <span class="pill"><i data-i="search" data-s="15"></i>경쟁 서비스 분석</span>
+ <h1 style="margin-top:14px">AI 민원은 많아졌지만,<br><span style="color:var(--blue)">기업 애로</span>는 아직 전화와 방문입니다</h1>
+ <p class="lead">국민신문고·정부24 등 일반 민원은 AI 도입이 빠르게 진행 중이지만, 기업 애로 창구는 대부분 전화·내방·이메일 접수 후 담당자가 직접 검토하고 부서를 찾는 방식입니다. 비즈이음은 그 사이의 빈 곳, 곧 <b>여러 부서에 걸친 기업 민원을 AI로 쪼개고 잇고 끝까지 추적하는 서비스</b>를 겨냥합니다.</p>
+
+ <div class="grid3" style="margin-top:24px">
+  <div class="card"><span class="tag t-blue">일반 민원 AI</span><h3>국민신문고 AI · AI통합민원플랫폼</h3><p>권익위는 국민신문고를 AI 기반 플랫폼으로 전환하는 청사진을 마련했고, 2027년부터 단계적으로 구현합니다. 행안부는 정부24·국민신문고와 연계해 복합 민원을 대화형으로 처리하는 AI통합민원플랫폼을 추진 중입니다.</p></div>
+  <div class="card"><span class="tag t-green">부처별 AI 민원</span><h3>농식품 AI민원365 · AI 민원서포터</h3><p>농식품부는 과거 민원 50만 건과 법령·판례를 학습해 소관 부서와 법령 근거를 추천합니다. 총리실의 AI 민원서포터는 행정망 안에서 요약·법령·답변안을 제시합니다. 둘 다 <b>공무원 내부용</b>입니다.</p></div>
+  <div class="card"><span class="tag t-orange">기업 애로 창구</span><h3>원스톱기업지원센터 · 기업SOS · 옴부즈만</h3><p>부산 원스톱기업지원센터는 현장방문·전화·내방으로 접수해 사전검토와 관련기관 협의를 거칩니다. 대구 기업애로119는 중간통보와 사후관리를 강조합니다. <b>AI 자동화는 아직 없습니다.</b></p></div>
+ </div>
+
+ <h2 style="margin-top:40px">서비스별 비교 <span class="muted" style="font-size:14px;font-weight:500">· 행을 누르면 강점·한계·우리가 가져올 점이 펼쳐집니다</span></h2>
+ <div style="overflow-x:auto;margin-top:12px"><table class="tbl">
+  <thead><tr><th>서비스</th><th>운영</th><th>대상</th><th>AI 요약·분류</th><th>부서 추천</th><th>답변 초안</th><th>복합 민원 분해</th><th>기업이 보는 진행 상황</th><th></th></tr></thead>
+  <tbody id="ctbl"></tbody></table></div>
+
+ <div class="grid2" style="margin-top:40px">
+  <div>
+   <h2>포지셔닝</h2>
+   <div class="map" style="margin-top:12px" aria-label="AI 자동화 수준과 기업 특화 정도로 본 포지셔닝 지도">
+    <div class="ax" style="left:50%;top:24px;bottom:24px;width:1px"></div>
+    <div class="ax" style="top:50%;left:24px;right:24px;height:1px"></div>
+    <span class="lab" style="left:50%;top:6px;transform:translateX(-50%)">AI 자동화 높음 ↑</span>
+    <span class="lab" style="left:50%;bottom:6px;transform:translateX(-50%)">수작업 중심 ↓</span>
+    <span class="lab" style="left:10px;top:50%;transform:translateY(-130%)">← 일반 민원</span>
+    <span class="lab" style="right:10px;top:50%;transform:translateY(-130%)">기업 애로 특화 →</span>
+    <div class="p" style="left:24%;top:26%"><span class="dot" style="background:#5E6370"></span>국민신문고 AI</div>
+    <div class="p" style="left:30%;top:16%"><span class="dot" style="background:#5E6370"></span>AI통합민원플랫폼</div>
+    <div class="p" style="left:34%;top:36%"><span class="dot" style="background:#5E6370"></span>농식품 AI민원365</div>
+    <div class="p" style="left:70%;top:76%"><span class="dot" style="background:#A85400"></span>원스톱기업지원센터</div>
+    <div class="p" style="left:76%;top:64%"><span class="dot" style="background:#A85400"></span>기업SOS·애로119</div>
+    <div class="p" style="left:62%;top:86%"><span class="dot" style="background:#A85400"></span>중소기업 옴부즈만</div>
+    <div class="p me" style="left:76%;top:22%"><i data-i="link" data-s="15"></i>비즈이음</div>
+   </div>
+  </div>
+  <div>
+   <h2>빈 곳과 우리의 해법</h2>
+   <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+    <div class="card" style="display:flex;gap:14px"><span class="ic" style="background:var(--blues);color:var(--blue)"><i data-i="split" data-s="24"></i></span><div><b>복합 민원은 위원회·협의회로 처리</b><p style="margin-top:4px">공장 증축처럼 건축·환경·소방이 얽히면 회의를 열어야 합니다. → <b>AI가 부서별 하위 과제로 자동 분해</b>하고 협업 보드에서 동시에 처리합니다.</p></div></div>
+    <div class="card" style="display:flex;gap:14px"><span class="ic" style="background:var(--blues);color:var(--blue)"><i data-i="truck" data-s="24"></i></span><div><b>기업은 진행 상황을 모름</b><p style="margin-top:4px">중간통보에 의존합니다. → <b>택배 조회처럼</b> 부서별 진행 단계와 담당자, 예상 회신일을 실시간으로 보여 줍니다.</p></div></div>
+    <div class="card" style="display:flex;gap:14px"><span class="ic" style="background:var(--blues);color:var(--blue)"><i data-i="repeat" data-s="24"></i></span><div><b>반복·핑퐁 민원</b><p style="margin-top:4px">부서 간 이관이 반복됩니다. → <b>추천 근거(유사사례)와 신뢰도</b>를 보여 주고, 이관 2회 이상이면 총괄에게 자동 경보합니다.</p></div></div>
+    <div class="card" style="display:flex;gap:14px"><span class="ic" style="background:var(--blues);color:var(--blue)"><i data-i="flask" data-s="24"></i></span><div><b>시범도시만의 민원</b><p style="margin-top:4px">실증 특례·규제 샌드박스·입주 인허가 문의가 많습니다. → <b>시범도시 특화 지식베이스</b>와 관계기관(부산상의·경제진흥원 등) 연계를 제공합니다.</p></div></div>
+   </div>
+  </div>
+ </div>
+
+ <h2 style="margin-top:40px">핵심 차별점 4가지</h2>
+ <div class="grid4" style="margin-top:12px">
+  <div class="card"><span class="ic" style="background:#fff;color:var(--blue)"><i data-i="msg" data-s="24"></i></span><h3>한 문장 접수</h3><p>“공장 옆에 창고를 짓고 싶어요” 한 문장이면 AI가 필요한 정보만 되묻고 신청서를 완성합니다.</p></div>
+  <div class="card"><span class="ic" style="background:#fff;color:var(--blue)"><i data-i="split" data-s="24"></i></span><h3>자동 분해·통합 회신</h3><p>여러 부서 답변을 하나의 회신으로 묶어 기업에게 한 번에 전달합니다.</p></div>
+  <div class="card"><span class="ic" style="background:#fff;color:var(--blue)"><i data-i="eye" data-s="24"></i></span><h3>투명한 진행</h3><p>부서별 단계·담당·예상일을 공개해 “어디까지 됐나요?” 전화를 없앱니다.</p></div>
+  <div class="card"><span class="ic" style="background:#fff;color:var(--blue)"><i data-i="lock" data-s="24"></i></span><h3>사람이 최종 판단</h3><p>AI는 초안과 근거만 제시합니다. 행정망 내 LLM과 기밀·개인정보 자동 가림으로 보안을 지킵니다.</p></div>
+ </div>
+
+ <div class="src" style="margin-top:36px"><b>참고 자료</b><br>
+  <a href="https://www.lawtimes.co.kr/news/articleView.html?idxno=230039" target="_blank" rel="noopener">법률신문 — AI 품은 국민신문고</a> ·
+  <a href="https://www.ddaily.co.kr/page/view/2026020812351528531" target="_blank" rel="noopener">디지털데일리 — 행안부 AI통합민원플랫폼</a> ·
+  <a href="https://www.mafra.go.kr/bbs/home/792/579210/artclView.do" target="_blank" rel="noopener">농식품부 — 농식품 AI민원365</a> ·
+  <a href="https://go.seoul.co.kr/news/prnewsView.php?id=443918" target="_blank" rel="noopener">서울신문 — AI 민원서포터</a> ·
+  <a href="https://www.busan.go.kr/biz/solve02" target="_blank" rel="noopener">부산시 — 원스톱기업지원센터</a> ·
+  <a href="https://www.daegu.go.kr/eco/index.do?menu_id=00001084" target="_blank" rel="noopener">대구시 — 기업애로119</a> ·
+  <a href="https://www.hanam.go.kr/www/contents.do?key=106" target="_blank" rel="noopener">하남시 — 기업SOS지원센터</a>
+ </div>
+</section>
+
+<!-- ================= FEASIBILITY ================= -->
+<section data-panel="feas" hidden>
+ <span class="pill"><i data-i="shield" data-s="15"></i>실현 가능성</span>
+ <h1 style="margin-top:14px">새 기술을 발명할 필요가 없습니다.<br><span style="color:var(--blue)">이미 검증된 기술을 기업 민원에 맞게 엮습니다</span></h1>
+ <p class="lead">요약·부서 추천·답변 초안은 정부가 이미 행정망 안에서 실증하고 있는 기술입니다. 비즈이음이 새로 만드는 부분은 <b>복합 민원 분해</b>와 <b>기업용 진행 추적</b>이며, 둘 다 사람이 확인하는 단계를 두어 위험을 낮춥니다.</p>
+
+ <div class="verdict"><span class="ic" style="background:rgba(255,255,255,.18);width:56px;height:56px;border-radius:28px"><i data-i="check" data-s="28"></i></span><div><b>종합 판단: 단계적으로 구현하면 실현 가능성 높음</b><p>핵심 기술은 성숙했고, 실제 걸림돌은 기술보다 <b>처리사례 데이터 확보</b>와 <b>부서·기관 연계 협조</b>입니다. 그래서 1단계는 연계 없이도 돌아가는 형태로 시작합니다.</p></div></div>
+
+ <h2 style="margin-top:36px">기능별 기술 성숙도 <span class="muted" style="font-size:14px;font-weight:500">· 항목을 누르면 구현 방법과 선행 사례가 나옵니다</span></h2>
+ <div id="feasAcc" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"></div>
+
+ <h2 style="margin-top:40px">단계별 구축 계획 (안)</h2>
+ <div class="road">
+  <div class="card"><span class="tag t-blue">1단계 · 약 3개월</span><h3>접수·요약·추적 MVP</h3><ul><li>대화형 접수와 AI 요약</li><li>기업용 진행 추적 화면</li><li>부서 배정은 담당자가 직접 (AI는 참고용)</li><li>처리사례 쌓기 시작</li></ul></div>
+  <div class="card"><span class="tag t-blue">2단계 · 약 6개월</span><h3>추천·초안 고도화</h3><ul><li>쌓인 사례로 부서 추천 정확도 올리기</li><li>법령·사례 근거를 단 답변 초안</li><li>이관 2회 경보, 반복 민원 묶음</li></ul></div>
+  <div class="card"><span class="tag t-blue">3단계 · 확산</span><h3>연계·정책 분석</h3><ul><li>복합 민원 자동 분해 정식 적용</li><li>행정 시스템·관계기관 연계</li><li>애로 유형 분석을 정책 개선에 활용</li><li>세종 5-1생활권 → 부산 에코델타 확산</li></ul></div>
+ </div>
+ <p class="muted" style="font-size:13px;margin-top:8px">기간은 제안용 예시이며, 실제 일정은 운영 기관과 협의해 정합니다.</p>
+
+ <h2 style="margin-top:40px">위험과 대응</h2>
+ <div style="overflow-x:auto;margin-top:12px"><table class="tbl" style="min-width:720px">
+  <thead><tr><th>위험</th><th>영향</th><th>대응</th></tr></thead>
+  <tbody>
+   <tr><td><b>AI가 부서를 잘못 추천</b></td><td><span class="tag t-orange">중</span></td><td>신뢰도가 기준보다 낮으면 자동 배정하지 않고 총괄 담당자가 확인. 재배정 사유를 학습 데이터로 다시 사용</td></tr>
+   <tr><td><b>답변 초안에 틀린 내용(환각)</b></td><td><span class="tag t-red">높음</span></td><td>법령·사례 근거가 붙은 문장만 초안에 포함. 담당자 승인 없이는 기업에 발송 불가</td></tr>
+   <tr><td><b>개인정보·영업비밀 유출</b></td><td><span class="tag t-red">높음</span></td><td>사업자번호·연락처 자동 가림, 행정망 내 LLM 또는 공공 클라우드 보안 인증 환경에서만 처리</td></tr>
+   <tr><td><b>초기 처리사례 부족</b></td><td><span class="tag t-orange">중</span></td><td>기존 기업지원센터의 과거 처리사례를 비식별해 활용하고, 초반엔 규칙 기반 분류와 병행</td></tr>
+   <tr><td><b>부서 참여 저조</b></td><td><span class="tag t-orange">중</span></td><td>기업지원과를 총괄로 지정, 부서별 처리 기한과 현황을 대시보드로 공개</td></tr>
+  </tbody></table></div>
+
+ <h2 style="margin-top:40px">심사 기준에 맞춘 설명</h2>
+ <div class="grid4" style="margin-top:12px">
+  <div class="card"><span class="tag t-blue">창의성 30</span><p style="margin-top:10px">민원을 부서별로 <b>쪼개고</b>, 답을 하나로 <b>묶고</b>, 기업이 <b>택배처럼 추적</b>하는 구조는 기존 서비스에 없습니다.</p></div>
+  <div class="card"><span class="tag t-blue">시민체감도 30</span><p style="margin-top:10px">기업 대표는 한 문장으로 접수하고 전화 없이 진행을 봅니다. 공무원은 요약·배정·초안 작업이 줄어듭니다.</p></div>
+  <div class="card"><span class="tag t-blue">실현가능성 20</span><p style="margin-top:10px">정부가 이미 실증한 요약·추천·초안 기술을 쓰고, 연계 없이 시작하는 1단계 계획이 있습니다.</p></div>
+  <div class="card"><span class="tag t-blue">적용성 20</span><p style="margin-top:10px">세종·부산 시범도시에 먼저 적용하고, 다른 지자체 기업지원센터로 그대로 옮길 수 있습니다.</p></div>
+ </div>
+</section>
+
+<!-- ================= BIZ APP ================= -->
+<section data-panel="biz">
+ <span class="pill"><i data-i="phone" data-s="15"></i>기업 대표용 모바일</span>
+ <h1 style="margin-top:14px">한 문장으로 접수하고,<br>택배처럼 확인합니다</h1>
+ <p class="lead">에코델타시티에 입주한 로봇 스타트업 대표가 “공장 옆에 실증용 창고를 짓고 싶다”는 애로를 접수하는 흐름입니다. 왼쪽 목록이나 화면 속 버튼을 눌러 보세요.</p>
+ <div class="proto-wrap">
+  <div class="steps" id="steps">
+   <div class="gl">주요 흐름</div>
+   <button data-go="home" class="on"><b>1</b>홈 · 내 민원</button>
+   <button data-go="chat"><b>2</b>대화형 접수</button>
+   <button data-go="split"><b>3</b>AI 요약·부서 분해</button>
+   <button data-go="track"><b>4</b>진행 상황 추적</button>
+   <button data-go="reply"><b>5</b>통합 회신·만족도</button>
+   <div class="gl">추가 화면</div>
+   <button data-go="noti"><b>6</b>알림</button>
+   <button data-go="msg"><b>7</b>담당자에게 자료 보내기</button>
+   <button data-go="consult"><b>8</b>소방 현장 상담 예약</button>
+   <button data-go="program"><b>9</b>맞춤 지원사업</button>
+   <button data-go="company"><b>10</b>내 기업</button>
+  </div>
+  <div class="device"><div class="phone">
+   <div class="sb"><span>9:41</span><span style="display:flex;gap:6px"><i data-i="signal" data-s="16"></i><i data-i="wifi" data-s="16"></i><i data-i="battery" data-s="20"></i></span></div>
+
+   <!-- home -->
+   <div class="scr" data-s="home">
+    <div class="hd"><div class="t">비즈이음</div><span style="flex:1"></span><button class="ib" aria-label="알림" data-go="noti"><i data-i="bell"></i><span class="bd"></span></button></div>
+    <div class="body">
+     <div class="muted" style="font-size:14px">OO로보틱스 · 에코델타시티 입주기업</div>
+     <div class="mh">대표님, 어떤 일로<br>막히셨나요?</div>
+     <button class="input" data-go="chat" style="width:100%;background:#fff;cursor:pointer"><span>한 문장으로 말씀해 주세요</span><span class="ib" style="background:var(--blue);color:#fff;width:40px;height:40px;flex:0 0 40px"><i data-i="mic" data-s="18"></i></span></button>
+     <div class="chips"><button class="chip" data-go="chat">인허가</button><button class="chip" data-go="chat">실증 특례</button><button class="chip" data-go="chat">세제·자금</button><button class="chip" data-go="chat">인력·교통</button></div>
+     <div class="sec">진행 중인 민원</div>
+     <button class="row" data-go="track"><span class="ic" style="background:var(--blues);color:var(--blue)"><i data-i="building" data-s="24"></i></span><div class="g"><b>실증용 창고 증축 문의</b><span>3개 부서 처리 중 · 예상 회신 12월 11일</span><div class="prog"><i style="width:55%"></i></div></div></button>
+     <button class="row" data-go="reply"><span class="ic" style="background:var(--greens);color:var(--green)"><i data-i="check" data-s="24"></i></span><div class="g"><b>자율주행 로봇 실증구역 확대</b><span>회신 완료 · 12월 2일</span><div class="prog"><i style="width:100%;background:var(--green)"></i></div></div></button>
+     <div class="sec">우리 기업에 맞는 지원</div>
+     <button class="row" data-go="program"><span class="ic" style="background:var(--oranges);color:var(--orange)"><i data-i="flask" data-s="24"></i></span><div class="g"><b>국가시범도시 실증 지원사업</b><span>마감 D-12 · 로봇·모빌리티 분야</span></div><i data-i="chev" data-s="20"></i></button>
+    </div>
+    <div class="mnav"><button class="on" data-go="home"><i data-i="home" data-s="22"></i>홈</button><button data-go="chat"><i data-i="msg" data-s="22"></i>접수</button><button data-go="track"><i data-i="truck" data-s="22"></i>진행</button><button data-go="company"><i data-i="user" data-s="22"></i>내 기업</button></div>
+   </div>
+
+   <!-- chat -->
+   <div class="scr" data-s="chat" hidden>
+    <div class="hd"><button class="ib" data-go="home" aria-label="뒤로"><i data-i="back"></i></button><div class="t">애로 접수</div></div>
+    <div class="body">
+     <div class="bubble me">공장 옆에 로봇 실증용 창고를 짓고 싶은데 뭘 해야 하나요?</div>
+     <div class="bubble ai">네, 도와드릴게요. 몇 가지만 여쭤볼게요.<br><b>창고 규모는 어느 정도인가요?</b></div>
+     <div class="chips"><button class="chip" data-pick="size" data-v="100㎡ 미만">100㎡ 미만</button><button class="chip on" data-pick="size" data-v="300㎡">100~500㎡</button><button class="chip" data-pick="size" data-v="600㎡">500㎡ 이상</button></div>
+     <div class="bubble ai"><b>창고에 배터리나 위험물을 보관하나요?</b></div>
+     <div class="chips"><button class="chip on" data-pick="bat" data-v="리튬 배터리 보관">리튬 배터리 보관</button><button class="chip" data-pick="bat" data-v="위험물 없음">없음</button></div>
+     <div class="bubble ai">비슷한 사례 <b>12건</b>을 찾았어요. 평균 <b>9일</b>이면 회신됐어요.</div>
+     <div class="sum"><h4><i data-i="spark" data-s="16"></i>AI가 정리한 신청 내용</h4><div style="font-size:14px;line-height:1.65;margin-top:6px" id="sumText">에코델타시티 OO로보틱스 부지 내 300㎡ 규모 로봇 실증용 창고 증축 및 리튬 배터리 보관 가능 여부 문의</div></div>
+     <div style="font-size:12px;color:var(--sub);margin-top:10px;display:flex;gap:6px;align-items:center"><i data-i="lock" data-s="14"></i>사업자번호·연락처는 자동으로 가려서 전달돼요</div>
+    </div>
+    <div class="bar"><button class="btn" data-go="split">이대로 접수하기<i data-i="arrow" data-s="18"></i></button></div>
+   </div>
+
+   <!-- split -->
+   <div class="scr" data-s="split" hidden>
+    <div class="hd"><button class="ib" data-go="chat" aria-label="뒤로"><i data-i="back"></i></button><div class="t">접수 완료</div></div>
+    <div class="body">
+     <div class="ic" style="background:var(--blue);color:#fff;border-radius:28px;width:56px;height:56px;margin-top:8px"><i data-i="check" data-s="28"></i></div>
+     <div class="mh" style="margin-top:14px" id="splitTitle">3개 부서가<br>동시에 검토해요</div>
+     <div class="muted" style="font-size:14px;margin-top:6px">접수번호 BE-2026-1204-0187 · 총괄 담당 기업지원과</div>
+     <div class="sum" style="margin-top:18px"><h4><i data-i="split" data-s="16"></i>AI가 나눈 하위 과제</h4>
+      <div class="sub3"><span class="ic" style="width:36px;height:36px;background:var(--blues);color:var(--blue)"><i data-i="building" data-s="18"></i></span><div class="g"><b>건축 허가·신고 여부</b><span>건축과 · 추천 신뢰도 94%</span></div></div>
+      <div class="sub3" id="fireSub"><span class="ic" style="width:36px;height:36px;background:var(--reds);color:var(--red)"><i data-i="flame" data-s="18"></i></span><div class="g"><b>배터리 보관 소방 기준</b><span>소방서 예방과 · 신뢰도 88%</span></div></div>
+      <div class="sub3"><span class="ic" style="width:36px;height:36px;background:var(--greens);color:var(--green)"><i data-i="flask" data-s="18"></i></span><div class="g"><b>실증 특례 적용 가능성</b><span>스마트도시과 · 신뢰도 81%</span></div></div>
+     </div>
+     <div class="box" style="margin-top:14px"><h4><i data-i="file" data-s="14"></i>미리 준비하면 빨라요</h4>배치도 1부 · 배터리 보관 수량표 · 사업자등록증</div>
+     <button class="row" style="background:var(--s1);margin-top:10px" data-go="msg"><span class="ic" style="background:#fff;color:var(--blue)"><i data-i="clip" data-s="22"></i></span><div class="g"><b>지금 서류 올리기</b><span>담당자에게 바로 전달돼요</span></div><i data-i="chev" data-s="20"></i></button>
+    </div>
+    <div class="bar"><button class="btn" data-go="track">진행 상황 보기</button></div>
+   </div>
+
+   <!-- track -->
+   <div class="scr" data-s="track" hidden>
+    <div class="hd"><button class="ib" data-go="home" aria-label="뒤로"><i data-i="back"></i></button><div class="t">진행 상황</div></div>
+    <div class="body">
+     <div class="muted" style="font-size:14px">실증용 창고 증축 문의</div>
+     <div class="mh">예상 회신<br><span style="color:var(--blue)">12월 11일</span></div>
+     <div class="prog" style="height:8px;margin-top:14px"><i style="width:55%;height:8px"></i></div>
+     <div class="sec">부서별 진행</div>
+     <div class="tl">
+      <div class="st done"><b>접수 · AI 분석</b><span>12월 4일 14:02 · 하위 과제 3건</span></div>
+      <div class="st done"><b>환경·소방 검토 완료</b><span>소방서 예방과 김OO · 12월 5일</span></div>
+      <div class="st now"><b>건축과 검토 중</b><span>건축과 이OO · 배치도 확인 중</span></div>
+      <div class="st"><b>실증 특례 검토</b><span>스마트도시과 · 대기</span></div>
+      <div class="st"><b>통합 회신</b><span>기업지원과에서 한 번에 보내드려요</span></div>
+     </div>
+     <button class="row" style="background:var(--s1);margin-top:4px" data-go="msg"><span class="ic" style="background:#fff;color:var(--blue)"><i data-i="msg" data-s="22"></i></span><div class="g"><b>담당자에게 추가 자료 보내기</b><span>전화 없이 앱에서 바로</span></div><i data-i="chev" data-s="20"></i></button>
+    </div>
+    <div class="bar"><button class="btn ghost" data-go="home">홈으로</button><button class="btn" data-go="reply">회신 예시 보기</button></div>
+   </div>
+
+   <!-- reply -->
+   <div class="scr" data-s="reply" hidden>
+    <div class="hd"><button class="ib" data-go="track" aria-label="뒤로"><i data-i="back"></i></button><div class="t">통합 회신</div></div>
+    <div class="body">
+     <span class="tag t-green">회신 완료 · 7일 만에</span>
+     <div class="mh" style="margin-top:10px">창고 증축,<br>이렇게 진행하시면 돼요</div>
+     <div class="box"><h4><i data-i="building" data-s="14"></i>건축과</h4>300㎡ 증축은 건축신고 대상입니다. 배치도와 함께 온라인으로 신고하시면 됩니다.</div>
+     <div class="box"><h4><i data-i="flame" data-s="14"></i>소방서 예방과</h4>리튬 배터리 보관량에 따라 소화설비 기준이 달라집니다. 보관 수량표를 보내주시면 현장 상담을 잡아드립니다.</div>
+     <div class="box"><h4><i data-i="flask" data-s="14"></i>스마트도시과</h4>로봇 실증 목적이면 시범도시 실증 특례 신청이 가능합니다. 신청서 양식을 첨부했습니다.</div>
+     <button class="file" data-toggle><span class="ic" style="width:40px;height:40px;background:var(--s1)"><i data-i="file" data-s="20"></i></span><div class="g"><b>실증특례_신청서.hwp</b><span>스마트도시과 첨부 · 누르면 저장</span></div><span class="ck"><i data-i="check" data-s="14"></i></span></button>
+     <div class="sec">이번 처리, 어떠셨나요?</div>
+     <div class="stars" id="stars"><button data-star="1" aria-label="1점"><i data-i="star" data-s="30"></i></button><button data-star="2" aria-label="2점"><i data-i="star" data-s="30"></i></button><button data-star="3" aria-label="3점"><i data-i="star" data-s="30"></i></button><button data-star="4" aria-label="4점"><i data-i="star" data-s="30"></i></button><button data-star="5" aria-label="5점"><i data-i="star" data-s="30"></i></button></div>
+     <div id="starMsg" class="muted" style="font-size:14px;margin-top:8px">별을 눌러 평가해 주세요. 평가는 담당 부서에 익명으로 전달돼요.</div>
+    </div>
+    <div class="bar"><button class="btn" data-go="consult">소방 현장 상담 신청</button></div>
+   </div>
+
+   <!-- noti -->
+   <div class="scr" data-s="noti" hidden>
+    <div class="hd"><button class="ib" data-go="home" aria-label="뒤로"><i data-i="back"></i></button><div class="t">알림</div></div>
+    <div class="body">
+     <div class="sec" style="margin-top:6px">오늘</div>
+     <button class="row" data-go="track"><span class="ic" style="background:var(--greens);color:var(--green)"><i data-i="flame" data-s="22"></i></span><div class="g"><b>소방서 예방과 검토가 끝났어요</b><span>창고 증축 문의 · 3개 중 2개 완료 · 10분 전</span></div></button>
+     <button class="row" data-go="msg"><span class="ic" style="background:var(--blues);color:var(--blue)"><i data-i="msg" data-s="22"></i></span><div class="g"><b>건축과 이OO 주무관이 배치도를 요청했어요</b><span>앱에서 바로 보낼 수 있어요 · 1시간 전</span></div></button>
+     <div class="sec">이번 주</div>
+     <button class="row" data-go="program"><span class="ic" style="background:var(--oranges);color:var(--orange)"><i data-i="flask" data-s="22"></i></span><div class="g"><b>대표님 기업에 맞는 지원사업이 열렸어요</b><span>국가시범도시 실증 지원사업 · 마감 D-12</span></div></button>
+     <button class="row" data-go="reply"><span class="ic" style="background:var(--s1)"><i data-i="check" data-s="22"></i></span><div class="g"><b>‘실증구역 확대’ 민원 회신이 도착했어요</b><span>12월 2일</span></div></button>
+    </div>
+   </div>
+
+   <!-- msg -->
+   <div class="scr" data-s="msg" hidden>
+    <div class="hd"><button class="ib" data-go="track" aria-label="뒤로"><i data-i="back"></i></button><div class="t">건축과 이OO 주무관</div></div>
+    <div class="body" id="msgBody">
+     <div class="who">건축과 · 오늘 10:12</div>
+     <div class="bubble ai" style="margin-top:4px">대표님, 증축 위치 확인을 위해 <b>배치도</b>를 보내주시면 검토가 빨라집니다.</div>
+     <div class="sec" style="font-size:15px">보낼 파일 고르기</div>
+     <button class="file on" data-toggle><span class="ic" style="width:40px;height:40px;background:var(--s1)"><i data-i="file" data-s="20"></i></span><div class="g"><b>배치도_창고증축.pdf</b><span>2.4MB · 내 서류함</span></div><span class="ck"><i data-i="check" data-s="14"></i></span></button>
+     <button class="file" data-toggle><span class="ic" style="width:40px;height:40px;background:var(--s1)"><i data-i="file" data-s="20"></i></span><div class="g"><b>배터리_보관수량표.xlsx</b><span>48KB · 내 서류함</span></div><span class="ck"><i data-i="check" data-s="14"></i></span></button>
+     <button class="file" data-toggle><span class="ic" style="width:40px;height:40px;background:var(--s1)"><i data-i="file" data-s="20"></i></span><div class="g"><b>사업자등록증.pdf</b><span>번호는 자동으로 가려져요</span></div><span class="ck"><i data-i="check" data-s="14"></i></span></button>
+     <div id="sent"></div>
+    </div>
+    <div class="bar"><button class="btn" data-act="send"><i data-i="send" data-s="18"></i>선택한 파일 보내기</button></div>
+   </div>
+
+   <!-- consult -->
+   <div class="scr" data-s="consult" hidden>
+    <div class="hd"><button class="ib" data-go="reply" aria-label="뒤로"><i data-i="back"></i></button><div class="t">소방 현장 상담 예약</div></div>
+    <div class="body">
+     <div class="mh" style="font-size:22px">언제 방문하면<br>좋을까요?</div>
+     <div class="sec" style="font-size:15px">날짜</div>
+     <div class="chips"><button class="chip on" data-pick="cd" data-v="12월 9일(화)">9일 화</button><button class="chip" data-pick="cd" data-v="12월 10일(수)">10일 수</button><button class="chip" data-pick="cd" data-v="12월 11일(목)">11일 목</button><button class="chip" data-pick="cd" data-v="12월 12일(금)">12일 금</button></div>
+     <div class="sec" style="font-size:15px">시간</div>
+     <div class="chips"><button class="chip" data-pick="ct" data-v="오전 10시">오전 10시</button><button class="chip on" data-pick="ct" data-v="오후 2시">오후 2시</button><button class="chip" data-pick="ct" data-v="오후 4시">오후 4시</button></div>
+     <div class="sec" style="font-size:15px">상담 방식</div>
+     <div class="chips"><button class="chip on" data-pick="cm" data-v="현장 방문">현장 방문</button><button class="chip" data-pick="cm" data-v="화상 상담">화상 상담</button></div>
+     <div class="box"><h4><i data-i="spark" data-s="14"></i>AI가 미리 전달할 내용</h4>300㎡ 실증용 창고 · 리튬 배터리 보관 예정 · 보관 수량표 첨부 완료</div>
+    </div>
+    <div class="bar"><button class="btn" data-act="book">예약하기</button></div>
+   </div>
+
+   <!-- consult done -->
+   <div class="scr" data-s="booked" hidden>
+    <div class="hd"><button class="ib" data-go="home" aria-label="닫기"><i data-i="x"></i></button><div class="t">예약 완료</div></div>
+    <div class="body">
+     <div class="ic" style="background:var(--green);color:#fff;border-radius:28px;width:56px;height:56px;margin-top:8px"><i data-i="calendar" data-s="26"></i></div>
+     <div class="mh" style="margin-top:14px">상담이<br>예약됐어요</div>
+     <div style="margin-top:16px">
+      <div class="kv"><span>일시</span><b id="bkWhen">12월 9일(화) 오후 2시</b></div>
+      <div class="kv"><span>방식</span><b id="bkHow">현장 방문</b></div>
+      <div class="kv"><span>담당</span><b>소방서 예방과 김OO</b></div>
+      <div class="kv"><span>장소</span><b>OO로보틱스 공장 (에코델타시티)</b></div>
+     </div>
+     <div class="box">하루 전에 알림을 보내드려요. 일정 변경은 이 화면에서 할 수 있어요.</div>
+    </div>
+    <div class="bar"><button class="btn ghost" data-go="consult">일정 바꾸기</button><button class="btn" data-go="home">홈으로</button></div>
+   </div>
+
+   <!-- program -->
+   <div class="scr" data-s="program" hidden>
+    <div class="hd"><button class="ib" data-go="home" aria-label="뒤로"><i data-i="back"></i></button><div class="t">지원사업</div></div>
+    <div class="body">
+     <span class="tag t-orange">마감 D-12</span>
+     <div class="mh" style="margin-top:8px;font-size:23px">국가시범도시<br>실증 지원사업 (예시)</div>
+     <div class="sum"><h4><i data-i="spark" data-s="16"></i>대표님 기업과 잘 맞아요</h4><div style="font-size:14px;line-height:1.65;margin-top:6px">로봇 업종 · 시범도시 입주 · 실증 특례 문의 이력이 있어 지원 요건과 겹치는 부분이 많아요.</div></div>
+     <div style="margin-top:12px">
+      <div class="kv"><span>대상</span><b>시범도시 입주·실증 기업</b></div>
+      <div class="kv"><span>지원 내용</span><b>실증 공간·데이터·장비</b></div>
+      <div class="kv"><span>분야</span><b>로봇·모빌리티·에너지</b></div>
+      <div class="kv"><span>필요 서류</span><b>사업계획서 · 실증계획서</b></div>
+     </div>
+     <div class="box"><h4><i data-i="file" data-s="14"></i>이미 가진 서류</h4>사업자등록증, 배치도는 내 서류함에 있어 자동으로 첨부돼요.</div>
+    </div>
+    <div class="bar"><button class="btn ghost" data-act="fav" id="favBtn"><i data-i="star" data-s="18"></i>관심 등록</button><button class="btn" data-go="chat">신청 상담하기</button></div>
+   </div>
+
+   <!-- company -->
+   <div class="scr" data-s="company" hidden>
+    <div class="hd"><button class="ib" data-go="home" aria-label="뒤로"><i data-i="back"></i></button><div class="t">내 기업</div></div>
+    <div class="body">
+     <div style="display:flex;gap:14px;align-items:center;margin-top:6px"><span class="ic" style="width:64px;height:64px;border-radius:32px;background:var(--blue);color:#fff;font-size:24px;font-weight:900">O</span><div><div style="font-size:20px;font-weight:900">OO로보틱스</div><div class="muted" style="font-size:14px">로봇 제조 · 직원 28명</div></div></div>
+     <div style="margin-top:16px">
+      <div class="kv"><span>입주 위치</span><b>부산 에코델타시티</b></div>
+      <div class="kv"><span>사업자번호</span><b>***-**-*****</b></div>
+      <div class="kv"><span>접수한 민원</span><b>2건 (처리 중 1)</b></div>
+      <div class="kv"><span>평균 회신</span><b>7일</b></div>
+     </div>
+     <div class="sec" style="font-size:15px">관심 분야</div>
+     <div class="chips"><button class="chip on" data-multi>인허가</button><button class="chip on" data-multi>실증 특례</button><button class="chip" data-multi>세제·자금</button><button class="chip" data-multi>인력·교통</button></div>
+     <div class="sec" style="font-size:15px">알림</div>
+     <div class="kv" style="align-items:center"><span style="color:var(--text)">진행 단계가 바뀔 때</span><button class="tg on" data-tg aria-label="진행 알림"></button></div>
+     <div class="kv" style="align-items:center"><span style="color:var(--text)">맞춤 지원사업</span><button class="tg on" data-tg aria-label="지원사업 알림"></button></div>
+     <div class="kv" style="align-items:center"><span style="color:var(--text)">카카오톡으로도 받기</span><button class="tg" data-tg aria-label="카카오톡 알림"></button></div>
+    </div>
+    <div class="mnav"><button data-go="home"><i data-i="home" data-s="22"></i>홈</button><button data-go="chat"><i data-i="msg" data-s="22"></i>접수</button><button data-go="track"><i data-i="truck" data-s="22"></i>진행</button><button class="on" data-go="company"><i data-i="user" data-s="22"></i>내 기업</button></div>
+   </div>
+  </div></div>
+ </div>
+</section>
+
+<!-- ================= GOV DESK ================= -->
+<section data-panel="gov" hidden>
+ <span class="pill"><i data-i="monitor" data-s="15"></i>공무원 처리 화면</span>
+ <h1 style="margin-top:14px">AI가 요약·배정·초안까지,<br>담당자는 검토하고 승인만</h1>
+ <p class="lead">왼쪽 메뉴 4개와 목록·버튼이 모두 동작합니다. 민원을 고르면 AI 요약·추천 근거·답변 초안이 바뀌고, 재배정·자료 요청·승인을 직접 해 볼 수 있습니다.</p>
+ <div class="desk">
+  <nav class="dside" aria-label="메뉴">
+   <div class="brand" style="font-size:17px;padding:4px 8px 14px"><span class="lg" style="width:28px;height:28px"><i data-i="link" data-s="15"></i></span>비즈이음 행정</div>
+   <button class="on" data-view="inbox"><i data-i="inbox" data-s="20"></i>받은 민원<span class="cnt" id="cnt">4</span></button>
+   <button data-view="board"><i data-i="split" data-s="20"></i>협업 보드</button>
+   <button data-view="policy"><i data-i="chart" data-s="20"></i>정책 분석</button>
+   <button data-view="kb"><i data-i="book" data-s="20"></i>지식베이스</button>
+   <div style="margin-top:auto;font-size:12px;color:var(--sub);padding:10px">기업지원과 박OO 주무관<br>행정망 내 AI · 개인정보 자동 가림</div>
+  </nav>
+  <div class="dmain">
+   <!-- inbox -->
+   <div data-v="inbox">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><div class="muted" style="font-size:14px">12월 4일 · 부산 에코델타시티</div><h2 style="font-size:28px;margin-top:4px">받은 기업 민원</h2></div><button class="tag t-orange" style="font-size:13px;padding:6px 10px;border:none" data-case-go="3">이관 2회 이상 1건 · 총괄 확인 필요</button></div>
+    <div class="kpis">
+     <button class="kpi" data-view="board"><span>오늘 접수</span><b>14건</b></button>
+     <button class="kpi" data-view="policy"><span>AI 자동 배정</span><b style="color:var(--blue)">86%</b></button>
+     <button class="kpi" data-view="policy"><span>평균 처리 기간</span><b>6.2일</b></button>
+     <button class="kpi" data-case-go="3"><span>기한 임박</span><b style="color:var(--red)">2건</b></button>
+    </div>
+    <div class="split">
+     <div class="inbox" id="inbox"></div>
+     <div class="detail" id="detail"></div>
+    </div>
+    <div class="alert"><i data-i="repeat" data-s="18"></i>비슷한 민원 5건을 찾았어요: “에코델타 실증구역 로봇 야간 운행 허용”<button class="dbtn" style="margin-left:auto;height:36px" data-view="bundle">묶어서 처리</button></div>
+   </div>
+
+   <!-- board -->
+   <div data-v="board" hidden>
+    <div class="muted" style="font-size:14px">부서별 하위 과제 현황</div><h2 style="font-size:28px;margin-top:4px">협업 보드</h2>
+    <p class="muted" style="font-size:14px;margin:8px 0 0">카드를 누르면 해당 민원 상세로 이동합니다.</p>
+    <div class="kanban" id="kanban"></div>
+   </div>
+
+   <!-- policy -->
+   <div data-v="policy" hidden>
+    <div class="muted" style="font-size:14px">최근 3개월 · 예시 데이터</div><h2 style="font-size:28px;margin-top:4px">정책 분석</h2>
+    <div class="grid2" style="margin-top:18px">
+     <div class="card" style="background:#fff;border:1px solid var(--line)"><b>애로 유형별 비중</b>
+      <div class="bars">
+       <div class="br"><span>인허가</span><span class="tr"><i style="width:34%"></i></span><b>34%</b></div>
+       <div class="br"><span>실증·규제</span><span class="tr"><i style="width:26%"></i></span><b>26%</b></div>
+       <div class="br"><span>교통·인력</span><span class="tr"><i style="width:18%"></i></span><b>18%</b></div>
+       <div class="br"><span>세제·자금</span><span class="tr"><i style="width:14%"></i></span><b>14%</b></div>
+       <div class="br"><span>기타</span><span class="tr"><i style="width:8%;background:var(--line2)"></i></span><b>8%</b></div>
+      </div></div>
+     <div class="card" style="background:#fff;border:1px solid var(--line)"><b>평균 처리 기간</b>
+      <div class="bars">
+       <div class="br"><span>도입 전 (예상)</span><span class="tr"><i style="width:100%;background:var(--line2)"></i></span><b>14일</b></div>
+       <div class="br"><span>10월</span><span class="tr"><i style="width:64%"></i></span><b>9일</b></div>
+       <div class="br"><span>11월</span><span class="tr"><i style="width:52%"></i></span><b>7.3일</b></div>
+       <div class="br"><span>12월</span><span class="tr"><i style="width:44%"></i></span><b>6.2일</b></div>
+      </div>
+      <p class="muted" style="font-size:13px;margin:10px 0 0">AI 자동 배정 비율 86% · 재배정률 9%</p></div>
+    </div>
+    <h3 style="margin:24px 0 8px">반복되는 애로 TOP 3</h3>
+    <button class="row" style="border:1px solid var(--line);padding:14px" data-view="bundle"><span class="ic" style="background:var(--blues);color:var(--blue)"><i data-i="repeat" data-s="22"></i></span><div class="g"><b>실증구역 로봇 야간 운행 제한</b><span>5건 · 규제 개선 검토 필요</span></div><span class="tag t-blue">묶음 처리</span></button>
+    <button class="row" style="border:1px solid var(--line);padding:14px;margin-top:8px" data-case-go="2"><span class="ic" style="background:var(--s1)"><i data-i="truck" data-s="22"></i></span><div class="g"><b>출퇴근 대중교통 부족</b><span>4건 · DRT 노선 조정</span></div><i data-i="chev" data-s="20"></i></button>
+    <button class="row" style="border:1px solid var(--line);padding:14px;margin-top:8px" data-case-go="3"><span class="ic" style="background:var(--s1)"><i data-i="chart" data-s="22"></i></span><div class="g"><b>이전 기업 지방세 감면 문의</b><span>3건 · 안내문 표준화 필요</span></div><i data-i="chev" data-s="20"></i></button>
+   </div>
+
+   <!-- kb -->
+   <div data-v="kb" hidden>
+    <div class="muted" style="font-size:14px">시범도시 규정 · 처리사례 · 답변 예시</div><h2 style="font-size:28px;margin-top:4px">지식베이스</h2>
+    <input class="search" id="kbq" placeholder="예: 창고, 배터리, 야간, 감면" aria-label="지식베이스 검색">
+    <div id="kblist"></div>
+   </div>
+
+   <!-- bundle -->
+   <div data-v="bundle" hidden>
+    <button class="dbtn ghost" data-view="inbox" style="height:36px"><i data-i="back" data-s="16"></i>받은 민원으로</button>
+    <h2 style="font-size:28px;margin-top:12px">비슷한 민원 묶어서 처리</h2>
+    <p class="muted" style="font-size:14px;margin:6px 0 0">AI가 같은 주제로 판단한 민원입니다. 빼고 싶은 건 체크를 해제하세요.</p>
+    <div id="bundleList" style="margin-top:10px"></div>
+    <div style="margin-top:16px"><label for="memo" style="font-size:13px;color:var(--sub);font-weight:700">AI가 쓴 정책 검토 요청서 (수정 가능)</label>
+    <textarea id="memo" style="margin-top:6px">[정책 검토 요청] 에코델타 실증구역 자율주행 로봇 야간 운행 제한 완화
+- 요청 기업: 5곳 (배송·순찰·청소 로봇)
+- 현황: 22시 이후 운행 제한으로 야간 배송·순찰 실증 불가
+- 요청: 보행량이 적은 구간부터 단계적 야간 실증 허용 검토
+- 관련 부서: 스마트도시과(주관), 교통정책과</textarea></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="dbtn" data-act="bundle"><i data-i="send" data-s="16"></i>스마트도시과에 정책 검토 요청</button></div>
+    <div id="bundleDone"></div>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var IC={link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+split:'<path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>',
+truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+flask:'<path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>',
+msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+eye:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+lock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+phone:'<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+signal:'<path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/>',
+wifi:'<path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/>',
+battery:'<rect width="16" height="10" x="2" y="7" rx="2" ry="2"/><line x1="22" x2="22" y1="11" y2="13"/><line x1="6" x2="6" y1="11" y2="13"/><line x1="10" x2="10" y1="11" y2="13"/>',
+bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>',
+building:'<rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',chev:'<path d="m9 18 6-6-6-6"/>',back:'<path d="m15 18-6-6 6-6"/>',down:'<path d="m6 9 6 6 6-6"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+user:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+spark:'<path d="M9.94 14.06 4 20"/><path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3z"/>',
+arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+monitor:'<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+chart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+send:'<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+calendar:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+clip:'<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
+alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'};
+function svg(n,s){return '<svg class="i" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>';}
+function paint(root){root.querySelectorAll('i[data-i]').forEach(function(e){var t=document.createElement('span');t.innerHTML=svg(e.dataset.i,e.dataset.s||24);var s=t.firstChild;if(e.getAttribute('style'))s.setAttribute('style',e.getAttribute('style'));e.replaceWith(s);});}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},1800);}
+var $=function(id){return document.getElementById(id)};
+
+/* ---------- competition table ---------- */
+var T={g:'t-green',o:'t-orange',x:'t-gray',b:'t-blue'};
+var COMP=[
+ {n:'국민신문고 (AI 시범)',op:'국민권익위원회',tg:'국민 전체',c:[['g','있음'],['o','일부'],['g','있음'],['x','없음'],['o','처리 단계만']],
+  s:'전 국민이 쓰는 대표 창구. 반복·중복 민원 일괄 처리와 답변 추천을 시범 운영하고, 2027년부터 AI 플랫폼으로 단계 전환.',l:'일반 민원 중심이라 기업의 인허가·실증 같은 복합 애로를 부서별로 나눠 처리하는 구조는 아님.',t:'장기 미처리·핑퐁 민원 감시 아이디어 → 비즈이음의 “이관 2회 경보”로 가져옴.'},
+ {n:'AI통합민원플랫폼',op:'행정안전부',tg:'국민 전체',c:[['b','구축 예정'],['b','구축 예정'],['b','구축 예정'],['b','대화형 복합 민원'],['b','구축 예정']],
+  s:'정부24·국민신문고를 하나로 연결하는 범정부 단일 창구. 대화형으로 복합 민원을 처리하는 방향.',l:'아직 구축 단계이며 전국 공통 서비스라 시범도시 실증 특례 같은 지역 특화 지식은 약함.',t:'향후 연계 대상. 비즈이음은 이 플랫폼과 경쟁보다 <b>시범도시 기업 전용 앞단</b>으로 연결하는 구조가 유리.'},
+ {n:'농식품 AI민원365',op:'농림축산식품부',tg:'농식품 민원',c:[['g','있음'],['g','있음 (법령 근거)'],['g','있음'],['x','없음'],['x','내부용']],
+  s:'과거 민원 50만 건과 법령을 학습해 소관 부서와 근거 법령을 함께 추천.',l:'부처 한 곳 안의 민원만 다룸. 민원인이 보는 진행 추적 화면은 없음.',t:'“추천 + 근거 함께 보여주기” 방식 → 비즈이음 공무원 화면의 신뢰도·유사사례 표시.'},
+ {n:'AI 민원서포터',op:'국무총리비서실',tg:'공무원 (행정망)',c:[['g','있음'],['x','없음'],['g','있음'],['x','없음'],['x','내부용']],
+  s:'행정망 안에서 요약·관련 법령·답변안을 제시. 보안 환경에서 생성형 AI가 운영 가능함을 보여 준 사례.',l:'담당자 개인 업무 도구. 부서 배정이나 기업 대상 화면은 없음.',t:'<b>실현 가능성의 근거</b>: 행정망 내 LLM 운영이 이미 실증됨.'},
+ {n:'부산 원스톱기업지원센터',op:'부산시·부산경제진흥원',tg:'부산 기업',c:[['x','수작업'],['x','수작업 협의'],['x','수작업'],['o','협의체 회의'],['x','전화 문의']],
+  s:'현장방문·전화·내방으로 받고, 사전검토 후 관련 기관과 협의해 해결. 에코델타시티와 같은 지역.',l:'접수·배정·회신이 사람 손에 의존해 담당자가 늘지 않으면 처리량이 한계.',t:'<b>가장 유력한 실제 운영 파트너</b>. 비즈이음을 센터의 AI 도구로 제안 가능.'},
+ {n:'기업SOS · 기업애로119',op:'경기·충남·대구 등',tg:'지역 기업',c:[['x','수작업'],['x','수작업'],['x','수작업'],['o','해결협의회'],['o','중간통보']],
+  s:'애로 접수 후 중간통보·사후관리·만족도 평가까지 체계화. 복합 애로는 해결협의회로 처리.',l:'중간통보가 문자·전화 위주라 기업이 실시간으로 확인하기 어려움.',t:'중간통보 → 비즈이음의 <b>택배식 실시간 추적</b>, 사후 만족도 → 별점 평가.'},
+ {n:'비즈이음 (제안)',op:'국가시범도시',tg:'입주·실증 기업',me:1,c:[['b','생성형 AI'],['b','유사사례 근거 + 신뢰도'],['b','부서별 초안 → 통합 회신'],['b','AI 자동 분해·협업 보드'],['b','택배 조회식 실시간']],
+  s:'기업용 앱 + 공무원 처리 화면 + 정책 분석을 한 흐름으로 연결.',l:'초기 처리사례 데이터와 부서 협조가 필요 → 실현 가능성 탭 참고.',t:'세종·부산 시범도시에서 시작해 다른 지자체 기업지원센터로 확산.'}];
+$('ctbl').innerHTML=COMP.map(function(r,i){return '<tr class="r" data-row="'+i+'"'+(r.me?' style="background:var(--blues)"':'')+'><td><b'+(r.me?' style="color:var(--blue)"':'')+'>'+r.n+'</b></td><td>'+r.op+'</td><td>'+r.tg+'</td>'+r.c.map(function(c){return '<td><span class="tag '+T[c[0]]+'">'+c[1]+'</span></td>'}).join('')+'<td>'+svg('down',18)+'</td></tr><tr class="more" data-more="'+i+'" hidden><td colspan="9"><div class="more-in"><div><b>강점</b>'+r.s+'</div><div><b>한계</b>'+r.l+'</div><div><b>'+(r.me?'확산 계획':'비즈이음이 가져올 점')+'</b>'+r.t+'</div></div></td></tr>';}).join('');
+$('ctbl').addEventListener('click',function(e){var r=e.target.closest('tr.r');if(!r)return;var m=document.querySelector('[data-more="'+r.dataset.row+'"]');m.hidden=!m.hidden;r.classList.toggle('open',!m.hidden);});
+
+/* ---------- feasibility accordion ---------- */
+var FE=[
+ ['spark','AI 요약·정리',5,'성숙','상용·공공 LLM으로 바로 구현 가능. 총리실 AI 민원서포터가 행정망 안에서 요약 기능을 운영 중.',['기업이 쓴 문장을 표준 신청 항목(위치·규모·목적·위험물)으로 정리','개인정보는 요약 전에 자동 가림 처리']],
+ ['split','소관 부서 추천',4,'검증됨','농식품 AI민원365가 과거 민원으로 부서·법령을 추천하는 방식을 이미 운영. 다만 시범도시 처리사례가 쌓여야 정확해짐.',['초기: 키워드 규칙 + 유사 사례 검색으로 시작','신뢰도가 낮으면 사람이 배정 → 그 결과가 다시 학습 데이터']],
+ ['file','답변 초안 작성',4,'검증됨','국민신문고 시범 서비스와 AI 민원서포터에서 답변 추천이 운영 중. 법령·사례를 찾아 붙이는 검색 증강 생성(RAG) 방식.',['근거 없는 문장은 초안에서 제외','담당자 승인 전에는 발송 불가']],
+ ['repeat','복합 민원 자동 분해',3,'새로 만드는 부분','기존 서비스에 없는 비즈이음의 핵심. 기술적으로는 LLM이 하위 과제를 뽑고 부서 추천을 각각 적용하는 구조.',['처음엔 AI가 나눈 결과를 총괄 담당자가 확인 후 확정','자주 나오는 조합(건축+소방 등)은 템플릿으로 고정']],
+ ['truck','기업용 실시간 진행 추적',5,'성숙','택배 조회와 같은 일반 웹·앱 기술로 구현 가능. 새 AI 기술이 필요 없음.',['부서 담당자가 단계를 바꾸면 기업 화면과 알림이 함께 갱신','카카오 알림톡 연동 가능']],
+ ['db','행정 시스템 연계',2,'협의 필요','기술보다는 기관 협조가 관건. 전자결재·민원 시스템 연계는 운영 기관 승인과 보안 검토가 필요.',['1단계는 연계 없이 독립 운영(담당자가 결과 입력)','2~3단계에 API 연계 또는 공공 AI 플랫폼과 연결']],
+ ['shield','보안·개인정보',4,'기준 명확','행정망 내 LLM 또는 공공 클라우드 보안 인증 환경, 개인정보 비식별 처리 등 따라야 할 기준이 이미 정해져 있음.',['사업자번호·연락처·영업비밀 자동 가림','처리 기록(로그) 보관과 접근 권한 분리']]];
+$('feasAcc').innerHTML=FE.map(function(f,i){var m='';for(var k=1;k<=5;k++)m+='<i class="'+(k<=f[2]?'on':'')+'"></i>';return '<div class="acc"><button data-acc="'+i+'"><span class="ic" style="width:40px;height:40px;background:var(--blues);color:var(--blue)">'+svg(f[0],20)+'</span><span style="flex:1;min-width:0"><span style="display:block">'+f[1]+'</span><span class="meter">'+m+'</span></span><span class="tag '+(f[2]>=4?'t-green':f[2]==3?'t-blue':'t-orange')+'">'+f[3]+'</span>'+svg('down',20)+'</button><div class="ac" data-ac="'+i+'" hidden><p style="margin:0">'+f[4]+'</p><ul>'+f[5].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div></div>';}).join('');
+$('feasAcc').addEventListener('click',function(e){var b=e.target.closest('[data-acc]');if(!b)return;var a=document.querySelector('[data-ac="'+b.dataset.acc+'"]');a.hidden=!a.hidden;});
+
+/* ---------- tabs ---------- */
+function showTab(k){document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected',x.dataset.tab===k)});document.querySelectorAll('[data-panel]').forEach(function(p){p.hidden=p.dataset.panel!==k});history.replaceState(null,'','#'+k);window.scrollTo(0,0);}
+document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){showTab(b.dataset.tab)};});
+var h0=location.hash.slice(1);if(['comp','feas','biz','gov'].indexOf(h0)>=0)showTab(h0);
+
+/* ---------- phone ---------- */
+var pick={size:'300㎡',bat:'리튬 배터리 보관',cd:'12월 9일(화)',ct:'오후 2시',cm:'현장 방문'};
+function goScr(k){document.querySelectorAll('.scr').forEach(function(s){s.hidden=s.dataset.s!==k});document.querySelectorAll('#steps button').forEach(function(b){b.classList.toggle('on',b.dataset.go===k||(k==='booked'&&b.dataset.go==='consult'))});var b=document.querySelector('.scr[data-s="'+k+'"] .body');if(b)b.scrollTop=0;}
+function updSum(){var bat=pick.bat==='위험물 없음';$('sumText').textContent='에코델타시티 OO로보틱스 부지 내 '+pick.size+' 규모 로봇 실증용 창고 증축'+(bat?' 가능 여부 문의 (위험물 보관 없음)':' 및 리튬 배터리 보관 가능 여부 문의');$('fireSub').hidden=bat;$('splitTitle').innerHTML=(bat?'2':'3')+'개 부서가<br>동시에 검토해요';}
+
+/* ---------- gov desk data ---------- */
+var DEPTS=['건축과','소방서 예방과','스마트도시과','교통정책과','세정과','투자유치과','환경정책과'];
+var CASES=[
+ {t:'실증용 창고 증축 및 배터리 보관',co:'OO로보틱스',type:'인허가 · 복합',st:'검토 중',tag:['t-orange','3개 부서'],due:'D-5',
+  raw:'공장 옆에 로봇 실증용 창고를 짓고 싶은데 뭘 해야 하나요? 300제곱미터 정도 생각하고 있고 리튬 배터리도 보관해야 합니다. 실증 목적인데 특례 같은 게 있는지도 궁금합니다.',
+  sum:'에코델타시티 부지 내 약 300㎡ 실증용 창고 증축 가능 여부 + 리튬 배터리 보관 소방 기준 + 실증 특례 적용 문의',
+  dept:[['건축과',94],['소방서 예방과',88],['스마트도시과',81]],
+  cases:'유사 처리사례 12건 · 평균 9일 · “에코델타 물류창고 증축(2026.08)”',
+  draft:'안녕하세요, 비즈이음 기업지원과입니다.\n문의하신 실증용 창고 증축은 300㎡ 규모로 건축신고 대상이며, 배치도를 첨부해 온라인으로 신고하실 수 있습니다. 리튬 배터리 보관 기준은 소방서 예방과에서 보관 수량 확인 후 별도 안내드릴 예정입니다. 실증 목적일 경우 국가시범도시 실증 특례 신청이 가능하여 양식을 함께 보내드립니다.',
+  hist:['12.04 14:02 접수 · AI 분석 (하위 과제 3건)','12.05 10:30 소방서 예방과 검토 완료']},
+ {t:'자율주행 배송로봇 야간 운행 허용',co:'OO모빌리티',type:'규제·실증',st:'접수',tag:['t-blue','규제'],due:'D-9',
+  raw:'저희 배송로봇이 밤 10시 이후에는 실증구역에서 운행을 못 하는데, 야간 배송 수요가 많아서 시간 제한을 풀 수 있는지 문의드립니다.',
+  sum:'에코델타 실증구역 내 자율주행 배송로봇 야간(22시 이후) 운행 제한 완화 요청',
+  dept:[['스마트도시과',91],['교통정책과',73]],
+  cases:'유사 민원 5건 동시 접수 · 정책 검토 묶음 처리 권장',
+  draft:'안녕하세요, 비즈이음 기업지원과입니다.\n실증구역 야간 운행 제한은 보행자 안전 기준에 따른 것으로, 현재 유사 요청 5건을 묶어 스마트도시과에서 완화 가능성을 검토하고 있습니다. 검토 결과는 12월 중 안내드리겠습니다.',
+  hist:['12.04 09:15 접수 · 유사 민원 5건 자동 연결']},
+ {t:'입주 직원 출퇴근 셔틀 노선',co:'OO에너지',type:'교통·인력',st:'회신 대기',tag:['t-gray','단일'],due:'D-12',
+  raw:'직원들이 출퇴근할 때 대중교통이 너무 불편합니다. 아침 저녁 셔틀이나 수요응답형 버스 노선을 늘려줄 수 없을까요?',
+  sum:'에코델타시티 입주기업 직원 출퇴근 교통 불편 — 셔틀·수요응답형 버스(DRT) 노선 확대 요청',
+  dept:[['교통정책과',96]],
+  cases:'유사 처리사례 7건 · DRT 노선 조정 이력 있음',
+  draft:'안녕하세요, 비즈이음 기업지원과입니다.\n말씀하신 출퇴근 시간대 교통 불편과 관련하여 교통정책과에서 수요응답형 버스(DRT) 운행 시간 확대를 검토하겠습니다. 이용 희망 인원을 알려주시면 노선 조정에 반영하겠습니다.',
+  hist:['12.02 16:40 접수','12.03 11:00 교통정책과 배정','12.04 15:20 교통정책과 답변 작성 완료']},
+ {t:'법인 지방세 감면 대상 여부',co:'OO바이오',type:'세제',st:'검토 중',tag:['t-red','이관 2회'],due:'D-2',
+  raw:'시범도시로 이전하면 지방세 감면이 된다고 들었는데 저희도 해당되는지, 어디에 물어봐야 하는지 몇 번을 돌았습니다.',
+  sum:'시범도시 이전 기업 지방세(취득세 등) 감면 대상 해당 여부 — 부서 간 이관 2회 발생',
+  dept:[['세정과',89],['기업지원과',64]],
+  cases:'이관 이력: 기업지원과 → 투자유치과 → 세정과 · 총괄 확인 필요',
+  draft:'안녕하세요, 비즈이음 기업지원과입니다.\n먼저 여러 차례 문의하시게 해 불편을 드려 죄송합니다. 지방세 감면 해당 여부는 세정과에서 이전 시기와 업종을 확인해 직접 안내드리겠습니다. 담당: 세정과 최OO 주무관.',
+  hist:['11.28 접수 → 기업지원과','11.30 투자유치과로 이관','12.02 세정과로 이관 · 이관 2회 경보']}];
+var cur=0,mode='view',sel={},docs={};
+function renderInbox(){$('inbox').innerHTML=CASES.map(function(c,i){return '<button class="ibrow'+(i===cur?' on':'')+'" data-case="'+i+'"><span class="n">'+(i+1)+'</span><span><b>'+c.t+'</b><small>'+c.co+' · '+c.type+'</small><small>'+c.sum+'</small></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="tag '+c.tag[0]+'">'+c.tag[1]+'</span><span class="tag '+(c.due==='D-2'?'t-red':'t-gray')+'">'+c.due+'</span></span></button>';}).join('');
+ $('cnt').textContent=CASES.filter(function(c){return c.st!=='완료'}).length;}
+function head(c){return '<span class="tag t-blue">'+c.type+'</span> <span class="tag t-gray">'+c.st+'</span><h3>'+c.t+'</h3><div class="muted" style="font-size:13px;margin-top:4px">'+c.co+' · 기한 '+c.due+'</div>';}
+function hist(c){return '<div class="hist"><b style="color:var(--text)">처리 이력</b><br>'+c.hist.join('<br>')+'</div>';}
+function renderDetail(){var c=CASES[cur],h=head(c),d=$('detail');
+ if(mode==='reassign'){
+  h+='<div class="box"><h4>'+svg('split',14)+'어느 부서로 보낼까요?</h4>'+DEPTS.map(function(n){return '<button class="opt'+(sel[n]?' on':'')+'" data-dsel="'+n+'"><span class="cb">'+svg('check',12)+'</span>'+n+'</button>';}).join('')+'</div>'+
+  '<div style="margin-top:12px"><label for="why" style="font-size:13px;color:var(--sub);font-weight:700">재배정 사유 (AI 학습에 반영)</label><textarea id="why" style="min-height:80px;margin-top:6px">AI 추천 부서와 실제 소관이 달라 재배정함</textarea></div>'+
+  '<div style="display:flex;gap:8px;margin-top:12px"><button class="dbtn" data-act="doReassign">'+svg('check',16)+'재배정 확정</button><button class="dbtn ghost" data-act="cancel">취소</button></div>';
+ }else if(mode==='request'){
+  var L=['배치도','배터리 보관 수량표','사업자등록증','실증계획서','법인 이전 일자 증빙'];
+  h+='<div class="box"><h4>'+svg('clip',14)+'기업에 요청할 자료</h4>'+L.map(function(n){return '<button class="opt'+(docs[n]?' on':'')+'" data-doc="'+n+'"><span class="cb">'+svg('check',12)+'</span>'+n+'</button>';}).join('')+'</div>'+
+  '<div style="margin-top:12px"><label for="rq" style="font-size:13px;color:var(--sub);font-weight:700">기업에 보낼 메시지</label><textarea id="rq" style="min-height:80px;margin-top:6px">검토를 위해 아래 자료를 앱으로 보내주시면 처리가 빨라집니다.</textarea></div>'+
+  '<div style="display:flex;gap:8px;margin-top:12px"><button class="dbtn" data-act="doRequest">'+svg('send',16)+'요청 보내기</button><button class="dbtn ghost" data-act="cancel">취소</button></div>';
+ }else{
+  h+='<div class="box"><h4>'+svg('msg',14)+'기업이 쓴 원문</h4>'+c.raw+'</div>'+
+  '<div class="box" style="background:var(--blues)"><h4 style="color:var(--blue)">'+svg('spark',14)+'AI 요약</h4>'+c.sum+'</div>'+
+  '<div class="box"><h4>'+svg('split',14)+'추천 부서와 신뢰도</h4>'+c.dept.map(function(x){return '<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0"><b>'+x[0]+'</b><span style="font-size:13px">'+(x[1]?x[1]+'%<span class="conf"><i style="width:'+x[1]+'%"></i></span>':'담당자 지정')+'</span></div>';}).join('')+'<div class="muted" style="font-size:13px;margin-top:6px">근거: '+c.cases+'</div></div>'+
+  '<div style="margin-top:14px"><label for="draft" style="font-size:13px;color:var(--sub);font-weight:700;display:flex;gap:6px;align-items:center">'+svg('file',14)+'AI 답변 초안 (수정 가능)</label><textarea id="draft" style="margin-top:6px">'+c.draft+'</textarea></div>'+
+  (c.st==='완료'?'<div class="okmsg">'+svg('check',16)+'승인 완료 · 기업에 진행 상황이 전달됐어요</div>':'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="dbtn" data-act="approve">'+svg('check',16)+'검토 완료 · 배정 승인</button><button class="dbtn ghost" data-act="reassign">부서 재배정</button><button class="dbtn ghost" data-act="request">자료 요청</button></div>');
+ }
+ d.innerHTML=h+hist(c);}
+function renderBoard(){var cols=['접수','검토 중','회신 대기','완료'];
+ $('kanban').innerHTML=cols.map(function(s){var cs=CASES.map(function(c,i){return [c,i]}).filter(function(x){return x[0].st===s});
+  return '<div class="col"><h4>'+s+'<span class="muted">'+cs.length+'</span></h4>'+(cs.length?cs.map(function(x){var c=x[0];return '<button class="kc" data-case-go="'+x[1]+'"><b>'+c.t+'</b><small>'+c.co+' · '+c.due+'</small><span class="ds">'+c.dept.map(function(d){return '<span class="tag t-gray">'+d[0]+'</span>'}).join('')+'</span></button>';}).join(''):'<div class="muted" style="font-size:13px;padding:8px">없음</div>')+'</div>';}).join('');}
+function setView(v){document.querySelectorAll('[data-v]').forEach(function(x){x.hidden=x.dataset.v!==v});document.querySelectorAll('.dside button').forEach(function(b){b.classList.toggle('on',b.dataset.view===v||(v==='bundle'&&b.dataset.view==='inbox'))});if(v==='board')renderBoard();}
+function goCase(i){cur=i;mode='view';setView('inbox');renderInbox();renderDetail();}
+
+/* knowledge base */
+var KB=[
+ ['규정','건축신고 대상 증축 기준 (요약)','일정 규모 이하 증축은 허가 대신 신고로 처리 가능. 정확한 기준은 건축법령과 지구단위계획을 함께 확인. 에코델타시티는 지구단위계획상 용도 제한을 먼저 확인할 것.'],
+ ['규정','리튬 배터리 보관 시 소방 검토 항목','보관 수량과 방식에 따라 위험물 해당 여부, 소화설비, 이격거리 기준이 달라짐. 수량표를 먼저 받아 소방서 예방과와 사전 상담 권장.'],
+ ['사례','에코델타 물류창고 증축 (2026.08, 예시)','건축과·소방서 동시 검토로 9일 만에 회신. 배치도를 접수 단계에서 받아 재요청 없이 처리.'],
+ ['규정','국가시범도시 실증 특례 신청 절차','실증 계획서 제출 → 스마트도시과 검토 → 관계부처 협의. 로봇·모빌리티·에너지 분야 문의가 많음.'],
+ ['사례','실증구역 로봇 야간 운행 문의 (예시)','보행자 안전 기준 때문에 시간 제한 적용. 같은 요청이 여러 건이면 정책 검토로 묶어 처리.'],
+ ['답변 예시','지방세 감면 문의 표준 답변','이전 시기·업종·투자 규모에 따라 달라짐을 먼저 안내하고, 세정과 담당자를 지정해 직접 연결. 이관 반복 시 사과 문구 포함.']];
+function renderKB(q){q=(q||'').trim();var L=KB.filter(function(k){return !q||(k[1]+k[2]).indexOf(q)>=0});
+ $('kblist').innerHTML=L.length?L.map(function(k,i){return '<div class="kb"><button data-kb="'+i+'"><span class="tag '+(k[0]==='규정'?'t-blue':k[0]==='사례'?'t-green':'t-orange')+'">'+k[0]+'</span><b style="flex:1">'+k[1]+'</b>'+svg('down',18)+'</button><div class="kbc" data-kbc="'+i+'" hidden>'+k[2]+'</div></div>';}).join(''):'<div class="box">“'+q+'”에 맞는 자료가 없어요. 다른 단어로 찾아보세요.</div>';}
+$('kbq').addEventListener('input',function(){renderKB(this.value)});
+
+/* bundle */
+var BUN=[['OO모빌리티','배송로봇 야간 운행 허용 요청'],['OO로지스','야간 물류 로봇 실증 시간 연장'],['OO시큐리티','순찰 로봇 22시 이후 운행 문의'],['OO클린','야간 청소 로봇 운행 가능 여부'],['OO딜리버리','심야 배송 실증 구간 지정 요청']];
+var bsel=[1,1,1,1,1];
+function renderBundle(){$('bundleList').innerHTML=BUN.map(function(b,i){return '<button class="opt'+(bsel[i]?' on':'')+'" data-bsel="'+i+'"><span class="cb">'+svg('check',12)+'</span><b>'+b[0]+'</b><span class="muted">'+b[1]+'</span></button>';}).join('');}
+
+/* ---------- clicks ---------- */
+document.addEventListener('click',function(e){
+ var t;
+ if(t=e.target.closest('[data-go]')){goScr(t.dataset.go);return;}
+ if(t=e.target.closest('[data-pick]')){t.parentNode.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c===t)});pick[t.dataset.pick]=t.dataset.v;if(t.dataset.pick==='size'||t.dataset.pick==='bat')updSum();return;}
+ if(t=e.target.closest('[data-multi]')){t.classList.toggle('on');return;}
+ if(t=e.target.closest('[data-tg]')){t.classList.toggle('on');return;}
+ if(t=e.target.closest('[data-toggle]')){t.classList.toggle('on');return;}
+ if(t=e.target.closest('[data-star]')){var n=+t.dataset.star;document.querySelectorAll('#stars button').forEach(function(b){b.classList.toggle('on',+b.dataset.star<=n)});$('starMsg').innerHTML='<b style="color:var(--text)">'+n+'점</b> 감사합니다. '+(n<=3?'아쉬운 점은 기업지원과가 확인 후 연락드려요.':'담당 부서에 칭찬이 전달됐어요.');return;}
+ if(t=e.target.closest('[data-view]')){setView(t.dataset.view);if(t.dataset.view==='bundle')renderBundle();if(t.dataset.view==='kb')renderKB($('kbq').value);return;}
+ if(t=e.target.closest('[data-case-go]')){goCase(+t.dataset.caseGo);return;}
+ if(t=e.target.closest('[data-case]')){cur=+t.dataset.case;mode='view';renderInbox();renderDetail();return;}
+ if(t=e.target.closest('[data-dsel]')){sel[t.dataset.dsel]=!sel[t.dataset.dsel];renderDetail();return;}
+ if(t=e.target.closest('[data-doc]')){docs[t.dataset.doc]=!docs[t.dataset.doc];renderDetail();return;}
+ if(t=e.target.closest('[data-bsel]')){var k=+t.dataset.bsel;bsel[k]=bsel[k]?0:1;renderBundle();return;}
+ if(t=e.target.closest('[data-kb]')){var a=document.querySelector('[data-kbc="'+t.dataset.kb+'"]');a.hidden=!a.hidden;return;}
+ if(t=e.target.closest('[data-act]')){act(t.dataset.act);return;}
+});
+function act(a){var c=CASES[cur];
+ if(a==='send'){var f=[].map.call(document.querySelectorAll('[data-s="msg"] .file.on b'),function(b){return b.textContent});
+  if(!f.length){toast('보낼 파일을 골라 주세요');return;}
+  $('sent').innerHTML='<div class="bubble me">'+f.join('<br>')+'</div><div class="who" style="text-align:right">보냄 · 방금</div><div class="who">건축과 이OO</div><div class="bubble ai" style="margin-top:4px">받았습니다. 오늘 중으로 검토해서 진행 단계 업데이트해 드릴게요.</div>';
+  var b=document.querySelector('[data-s="msg"] .body');b.scrollTop=b.scrollHeight;return;}
+ if(a==='book'){$('bkWhen').textContent=pick.cd+' '+pick.ct;$('bkHow').textContent=pick.cm;goScr('booked');return;}
+ if(a==='fav'){var fb=$('favBtn');fb.classList.toggle('done');fb.innerHTML=svg(fb.classList.contains('done')?'check':'star',18)+(fb.classList.contains('done')?'관심 등록됨':'관심 등록');return;}
+ if(a==='approve'){c.st='완료';c.tag=['t-green','승인됨'];c.hist.push('12.04 방금 담당자 승인 · '+c.dept.map(function(d){return d[0]}).join('·')+' 배정 · 기업 알림 발송');renderInbox();renderDetail();return;}
+ if(a==='reassign'){mode='reassign';sel={};c.dept.forEach(function(d){sel[d[0]]=true});renderDetail();return;}
+ if(a==='request'){mode='request';docs={};renderDetail();return;}
+ if(a==='cancel'){mode='view';renderDetail();return;}
+ if(a==='doReassign'){var ns=DEPTS.filter(function(n){return sel[n]});if(!ns.length){toast('부서를 하나 이상 골라 주세요');return;}
+  c.dept=ns.map(function(n){var o=c.dept.filter(function(d){return d[0]===n})[0];return [n,o?o[1]:0]});c.tag=['t-blue','재배정'];c.hist.push('12.04 방금 재배정 → '+ns.join('·')+' · 사유: '+$('why').value);mode='view';renderInbox();renderDetail();return;}
+ if(a==='doRequest'){var ds=Object.keys(docs).filter(function(k){return docs[k]});if(!ds.length){toast('요청할 자료를 골라 주세요');return;}
+  c.st='회신 대기';c.tag=['t-orange','자료 요청'];c.hist.push('12.04 방금 기업에 자료 요청: '+ds.join(', '));mode='view';renderInbox();renderDetail();return;}
+ if(a==='bundle'){var n=bsel.filter(Boolean).length;if(!n){toast('묶을 민원을 골라 주세요');return;}
+  $('bundleDone').innerHTML='<div class="okmsg">'+svg('check',16)+n+'건을 묶어 스마트도시과에 정책 검토를 요청했어요. 각 기업에는 “정책 검토 중” 단계와 예상 일정이 안내돼요.</div>';
+  CASES[1].st='검토 중';CASES[1].tag=['t-blue','정책 검토'];CASES[1].hist.push('12.04 방금 유사 민원 '+n+'건과 묶어 정책 검토 요청');renderInbox();return;}
+}
+renderInbox();renderDetail();renderKB('');renderBundle();paint(document);
+</script>
+</body>
+</html>
